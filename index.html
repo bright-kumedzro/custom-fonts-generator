@@ -34,6 +34,8 @@
     header a:hover { color: var(--ink); }
     #hint { position: fixed; left: 0; right: 0; top: calc(58% + 28px); text-align: center; color: var(--soft); font-size: 15px; pointer-events: none; transition: opacity .4s; }
     #hint b { color: var(--ink); font-weight: 600; }
+    #made { display: block; margin-top: 8px; font-size: 13px; color: var(--faint); }
+    #made[hidden] { display: none; }
     .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px 34px; pointer-events: none; }
     .bar > * { pointer-events: auto; }
     #nudge { color: var(--soft); font-size: 14px; margin: 0; text-align: center; }
@@ -82,7 +84,7 @@
     <a href="https://www.brightkumedzro.com" rel="noopener">by Bright Kumedzro</a>
   </header>
 
-  <p id="hint"><b>Ŋlɔ wò ŋkɔ</b>, write your name. <span aria-hidden="true">(It's Ewe.)</span></p>
+  <p id="hint"><b>Ŋlɔ wò ŋkɔ</b>, write your name. <span aria-hidden="true">(It's Ewe.)</span><span id="made" hidden></span></p>
 
   <div class="bar">
     <p id="nudge" hidden></p>

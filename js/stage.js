@@ -8,6 +8,7 @@ import { EM, CELL, CELL_H, BASE, glyphField, blobField, paint } from './sdf.js';
 import { kerning } from './kern.js';
 import { setter, card } from './card.js';
 import { toWOFF, zip, css, specimen, readme, fileBase, ascii } from './pack.js';
+import { track, fontsMade } from './track.js';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +97,7 @@ input.addEventListener('input', () => {
     const at = letters.indexOf(live[p + i]);
     letters.splice(at < 0 ? letters.length : at, 0, l);
   });
+  if (clean.trim() && !text.trim()) track('type');
   text = clean;
   layout();
   stageChanged();
@@ -119,6 +121,7 @@ function remix() {
     l.anim = reduce ? null : { kind: 'morph', t0: now + i * 55, dur: 720, from };
   });
   remixes++;
+  track('remix');
   layout();
   syncDials();
   stageChanged();
@@ -297,18 +300,22 @@ $('#download').addEventListener('click', (e) => busy(e.currentTarget, 'Making yo
     { name: `${base}/README.txt`, data: readme(family, designer, base) },
   ]);
   save(new Blob([z], { type: 'application/zip' }), `${base}.zip`);
+  track('download');
   announce(`${family} downloaded`);
 }));
 $('#ttf').addEventListener('click', (e) => busy(e.currentTarget, 'Making…', async () => {
   const { family, base, ttf } = fontFile();
   save(new Blob([ttf], { type: 'font/ttf' }), `${base}.ttf`);
+  track('ttf');
   announce(`${family}.ttf downloaded`);
 }));
 $('#share').addEventListener('click', (e) => busy(e.currentTarget, 'Drawing…', async () => {
   const family = ($('#family').value || 'My Ŋlɔ Font').trim(), base = fileBase(family);
   const png = await card(font, { name: text.trim() || 'Ŋlɔ', family });
   const file = new File([png], `${base}.png`, { type: 'image/png' });
-  const shareText = `I made a font from my name: ${family}. Make yours at https://fonts.brightkumedzro.com`;
+  // ?ref=share lets the counter see how many visits come from people sharing their fonts
+  const shareText = `I made a font from my name: ${family}. Make yours at https://fonts.brightkumedzro.com/?ref=share`;
+  track('share');
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], text: shareText }); return; } catch (err) { if (err.name === 'AbortError') return; }
   }
@@ -318,5 +325,13 @@ $('#share').addEventListener('click', (e) => busy(e.currentTarget, 'Drawing…',
 syncDials();
 resize();
 stageChanged();
+track('visit');
+// the public count, once it's big enough to be worth showing
+fontsMade().then((n) => {
+  if (n < 100) return;
+  const el = $('#made');
+  el.textContent = `${n.toLocaleString('en')} fonts made so far`;
+  el.hidden = false;
+});
 input.focus({ preventScroll: true });
 requestAnimationFrame(frame);

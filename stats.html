@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ŋlɔ stats</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #0c0c0c; --panel: #151517; --line: #26262a; --ink: #f4f4f5; --soft: #a1a1aa; --faint: #6b6b74; --accent: #33adff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
+    h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 4px; }
+    .sub { color: var(--soft); margin: 0 0 32px; }
+    .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .tile b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .tile span { color: var(--soft); font-size: 13px; }
+    .tile.key { border-color: var(--accent); }
+    h2 { font-size: 15px; font-weight: 600; margin: 32px 0 12px; }
+    .row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; margin: 8px 0; font-size: 14px; }
+    .row .bar { height: 10px; background: #1d1d20; border-radius: 99px; overflow: hidden; }
+    .row .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+    .row em { font-style: normal; color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+    svg { width: 100%; height: auto; display: block; }
+    .note { color: var(--faint); font-size: 13px; margin-top: 32px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 100px 1fr 56px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Ŋlɔ stats</h1>
+  <p class="sub">Anonymous counts only. Last 30 days below the totals.</p>
+  <div class="big" id="tiles"></div>
+  <h2>How far people get</h2>
+  <div id="funnel"></div>
+  <h2>Where visits come from</h2>
+  <div id="sources"></div>
+  <h2>Fonts made per day, last 30 days</h2>
+  <div id="chart"></div>
+  <p class="note">A visit and a first name count once per browser tab. Remixes count up to 30 per visit. Bots are ignored. Names, cookies and IP addresses are never stored.</p>
+</main>
+<script type="module">
+  const $ = (s) => document.querySelector(s);
+  const fmt = (n) => n.toLocaleString('en');
+  const r = await fetch('/api/count?days=30', { cache: 'no-store' });
+  if (!r.ok) { $('.sub').textContent = 'The counter is not connected yet.'; throw new Error('no counter'); }
+  const { totals: t, fontsMade, daily, sources } = await r.json();
+  const tile = (n, label, key) => `<div class="tile${key ? ' key' : ''}"><b>${fmt(n)}</b><span>${label}</span></div>`;
+  $('#tiles').innerHTML = tile(fontsMade, 'fonts made', true) + tile(t.visit, 'visits') + tile(t.type, 'typed a name') + tile(t.remix, 'remixes') + tile(t.share, 'share cards');
+  const row = (label, n, max, extra = '') => `<div class="row"><span>${label}</span><div class="bar"><i style="width:${max ? (n / max) * 100 : 0}%"></i></div><em>${fmt(n)}${extra}</em></div>`;
+  const pct = (n) => (t.visit ? ` · ${Math.round((n / t.visit) * 100)}%` : '');
+  $('#funnel').innerHTML = [['Visited', t.visit], ['Typed a name', t.type], ['Made a font', fontsMade], ['Shared a card', t.share]]
+    .map(([l, n]) => row(l, n, t.visit, l === 'Visited' ? '' : pct(n))).join('');
+  const s = Object.entries(sources).sort((a, b) => b[1] - a[1]).filter(([, n]) => n);
+  const smax = Math.max(1, ...s.map(([, n]) => n));
+  $('#sources').innerHTML = s.length ? s.map(([k, n]) => row(k[0].toUpperCase() + k.slice(1), n, smax)).join('') : '<p class="sub">No visits yet.</p>';
+  const v = daily.map((d) => d.download + d.ttf), vmax = Math.max(1, ...v), W = 900, H = 180, bw = W / v.length;
+  $('#chart').innerHTML = `<svg viewBox="0 0 ${W} ${H + 24}" role="img" aria-label="Fonts made per day">${v.map((n, i) => {
+    const h = (n / vmax) * H;
+    return `<rect x="${i * bw + 2}" y="${H - h}" width="${bw - 4}" height="${Math.max(h, 1)}" rx="3" fill="${n ? '#33adff' : '#26262a'}"><title>${daily[i].date}: ${n}</title></rect>`;
+  }).join('')}<text x="0" y="${H + 18}" fill="#6b6b74" font-size="12">${daily[0].date}</text><text x="${W}" y="${H + 18}" fill="#6b6b74" font-size="12" text-anchor="end">${daily.at(-1).date}</text></svg>`;
+</script>
+</body>
+</html>
