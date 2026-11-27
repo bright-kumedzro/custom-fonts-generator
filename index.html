@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Ŋlɔ · make your own font</title>
+  <meta name="description" content="Write your name and watch it become a font. Remix it, tune it, and download a real font file for Figma, Canva, Word or your website. Free.">
+  <meta name="theme-color" content="#0c0c0c">
+  <link rel="canonical" href="https://fonts.brightkumedzro.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fonts.brightkumedzro.com/">
+  <meta property="og:title" content="Ŋlɔ · make your own font">
+  <meta property="og:description" content="Write your name and watch it become a font. Remix it, tune it, and download a real font file for Figma, Canva, Word or your website. Free.">
+  <meta property="og:image" content="https://fonts.brightkumedzro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #0c0c0c; --panel: #151517; --line: #26262a; --ink: #f4f4f5; --soft: #a1a1aa; --faint: #6b6b74; --accent: #33adff; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: radial-gradient(120% 90% at 50% 55%, #141416 0%, var(--bg) 60%); color: var(--ink); font: 15px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; overflow: hidden; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; cursor: text; touch-action: manipulation; }
+    #type { position: fixed; left: 50%; top: 58%; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; pointer-events: none; }
+    header { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; pointer-events: none; }
+    header > * { pointer-events: auto; }
+    .brand { font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+    .brand small { font-weight: 500; font-size: 13px; color: var(--soft); margin-left: 8px; letter-spacing: 0; }
+    header a { color: var(--soft); text-decoration: none; font-size: 13px; }
+    header a:hover { color: var(--ink); }
+    #hint { position: fixed; left: 0; right: 0; top: calc(58% + 28px); text-align: center; color: var(--soft); font-size: 15px; pointer-events: none; transition: opacity .4s; }
+    #hint b { color: var(--ink); font-weight: 600; }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px 34px; pointer-events: none; }
+    .bar > * { pointer-events: auto; }
+    #nudge { color: var(--soft); font-size: 14px; margin: 0; text-align: center; }
+    #actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    #actions[hidden], #nudge[hidden] { display: none; }
+    button { font: 600 14px/1 "Plus Jakarta Sans", system-ui, sans-serif; border-radius: 999px; padding: 13px 20px; cursor: pointer; border: 1px solid var(--line); background: #1b1b1e; color: var(--ink); transition: background .2s, transform .2s; }
+    button:hover { background: #242428; }
+    button:active { transform: scale(.97); }
+    button.primary { background: var(--ink); color: #0c0c0c; border-color: var(--ink); }
+    button.primary:hover { background: #fff; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #panel { position: fixed; top: 12px; right: 12px; bottom: 12px; width: 320px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,.5); animation: slide .35s cubic-bezier(.2,.8,.2,1); }
+    #panel[hidden] { display: none; }
+    #panel h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    #panel p { margin: 0; color: var(--soft); font-size: 13px; }
+    #panel[data-view="tune"] .keep, #panel[data-view="keep"] .tune { display: none; }
+    #close { position: absolute; top: 14px; right: 14px; padding: 8px 12px; font-size: 13px; }
+    .dial { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+    .dial input { width: 100%; accent-color: var(--accent); }
+    .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
+    .field { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+    .field input { background: #0f0f11; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 16px; }
+    .row2 { display: flex; gap: 8px; } .row2 button { flex: 1; padding: 11px 12px; }
+    button:disabled { opacity: .6; cursor: progress; }
+    .uses { font-size: 13px; color: var(--soft); margin: 0; padding-left: 18px; }
+    .uses li { margin: 3px 0; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    footer { position: fixed; left: 24px; bottom: 18px; font-size: 12px; color: var(--faint); }
+    footer a { color: var(--faint); }
+    @keyframes slide { from { transform: translateX(30px); opacity: 0; } }
+    @media (max-width: 700px) {
+      #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62vh; animation-name: rise; }
+      @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+      footer { display: none; }
+      header { padding: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { #panel { animation: none; } button { transition: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Write your name"></canvas>
+  <input id="type" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="14" aria-label="Type your name">
+
+  <header>
+    <div class="brand">Ŋlɔ <small>make your own font</small></div>
+    <a href="https://www.brightkumedzro.com" rel="noopener">by Bright Kumedzro</a>
+  </header>
+
+  <p id="hint"><b>Ŋlɔ wò ŋkɔ</b>, write your name. <span aria-hidden="true">(It's Ewe.)</span></p>
+
+  <div class="bar">
+    <p id="nudge" hidden></p>
+    <div id="actions" hidden>
+      <button id="remix" type="button">New font</button>
+      <button id="tune" type="button">Tune it</button>
+      <button id="keep" class="primary" type="button">Keep this font</button>
+    </div>
+  </div>
+
+  <aside id="panel" hidden data-view="tune" aria-label="Your font">
+    <button id="close" type="button" aria-label="Close">Close</button>
+    <div class="tune">
+      <h2>Tune it</h2>
+      <p>Drag the dials. Your name updates as you go.</p>
+    </div>
+    <div class="tune" id="dials"></div>
+    <label class="check tune"><input id="soft" type="checkbox"> Soft, round ends</label>
+    <div class="keep">
+      <h2>Keep this font</h2>
+      <p>Name it, then download a real font file.</p>
+    </div>
+    <label class="field keep">Font name <input id="family" maxlength="40"></label>
+    <label class="field keep">Designed by <input id="designer" maxlength="60"></label>
+    <button id="download" class="primary keep" type="button">Download font (.zip)</button>
+    <div class="keep row2"><button id="ttf" type="button">Just the .ttf</button><button id="share" type="button">Share card</button></div>
+    <ul class="uses keep">
+      <li>The zip has the font, a web font, CSS, a specimen and how-to.</li>
+      <li>Double-click the .ttf to install it.</li>
+      <li>Then it's in Figma, Word, Photoshop and Illustrator.</li>
+      <li>In Canva: Brand Kit → Upload a font.</li>
+      <li>It's yours, free for any use.</li>
+    </ul>
+  </aside>
+
+  <p class="sr" id="live" aria-live="polite"></p>
+  <footer>Every font includes Ɛ ɛ Ɔ ɔ Ŋ ŋ Ɖ ɖ Ʋ ʋ Ɣ ɣ Ƒ ƒ and tone marks.</footer>
+  <script type="module" src="js/stage.js"></script>
+</body>
+</html>

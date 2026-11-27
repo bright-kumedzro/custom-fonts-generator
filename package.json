@@ -1,0 +1,9 @@
+{
+  "name": "nglo",
+  "private": true,
+  "type": "module",
+  "description": "Ŋlɔ: make your own font in the browser.",
+  "scripts": {
+    "check": "node scripts/check.mjs && python scripts/validate.py out"
+  }
+}
