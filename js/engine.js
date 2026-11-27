@@ -127,12 +127,17 @@ function expand(pts, st, m, soft) {
       const P1 = [pts[i][0] + sgn * nr[jp][0] * h[jp], pts[i][1] + sgn * nr[jp][1] * h[jp]];
       const P2 = [pts[i][0] + sgn * nr[jn][0] * h[jn], pts[i][1] + sgn * nr[jn][1] * h[jn]];
       const cr = d[jp][0] * d[jn][1] - d[jp][1] * d[jn][0];
-      if (Math.abs(cr) < 1e-4) { out.push([(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2]); continue; }
+      const mid = [(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2];
+      // a smooth bend (under ~8°): the two offset edges are nearly parallel and, with contrast, at slightly
+      // different widths, so they meet far away; take the midpoint instead of that runaway intersection
+      if (Math.abs(cr) < 0.14) { out.push(mid); continue; }
       const a = ((P2[0] - P1[0]) * d[jn][1] - (P2[1] - P1[1]) * d[jn][0]) / cr;
       const X = [P1[0] + a * d[jp][0], P1[1] + a * d[jp][1]];
       const inner = sgn * cr > 0;   // this side is on the inside of the turn
-      const far = Math.hypot(X[0] - pts[i][0], X[1] - pts[i][1]) > MITER * Math.max(h[jp], h[jn]);
-      if (far && !inner) out.push(P1, P2); else out.push(X);
+      const dist = Math.hypot(X[0] - pts[i][0], X[1] - pts[i][1]), hm = Math.max(h[jp], h[jn]);
+      if (dist > MITER * hm && !inner) out.push(P1, P2);        // a sharp outer corner: bevel
+      else if (dist > 4 * hm) out.push(mid);                    // a runaway inner point: never spike
+      else out.push(X);
     }
     return out;
   };

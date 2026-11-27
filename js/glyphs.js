@@ -161,7 +161,7 @@ export const GLYPHS = {
 
   // Ewe, Ga, Dagbani and more: the capital Eng in its African "large n" form, with a hook below the line
   'Ŋ': (m) => {
-    const w = 0.64 * m.u, rh = Math.max(0.17 * m.u, m.s * 1.6), yh = -150 + m.t + rh;
+    const w = 0.64 * m.u, rh = Math.max(0.17 * m.u, m.s * 2), yh = -150 + m.t + rh;
     return { strokes: [stem(0, 0, m.C), S([...shoulder(m, 0, w, m.C, yh), E(w - rh, yh, rh, rh, 0, -150)], ['n', 'a'])] };
   },
 
@@ -269,7 +269,7 @@ export const GLYPHS = {
     return { strokes: [S([E(2 * r, cy, r, r, 40, 180), L([r, cy], [r, yh]), E(0, yh, r, r, 0, -150)], ['a', 'a']), S([L([-0.1 * m.u, m.X - m.t], [0.36 * m.u, m.X - m.t])])], left: r - m.s - 0.1 * m.u, sb: [0.4, 0.2] };
   },
   'ŋ': (m) => {
-    const w = 0.52 * m.u, rh = Math.max(0.15 * m.u, m.s * 1.5), yh = m.D * 0.85 + m.t + rh;
+    const w = 0.52 * m.u, rh = Math.max(0.15 * m.u, m.s * 1.9), yh = m.D * 0.85 + m.t + rh;
     return { strokes: [stem(0, 0, m.X), S([...shoulder(m, 0, w, m.X, yh), E(w - rh, yh, rh, rh, 0, -150)], ['n', 'a'])] };
   },
   // open o (Twi, Ewe, Ga): a c turned round
