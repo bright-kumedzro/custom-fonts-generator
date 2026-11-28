@@ -102,19 +102,21 @@ export function specimen(family, designer, base) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${f}</title>
 <style>
+:root { color-scheme: light dark; --bg: #fff; --ink: #161616; --soft: #5c5c5c; --faint: #6f6f6f; --line: #ececea; --accent: #0071bd; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c0c0c; --ink: #f4f4f5; --soft: #a1a1aa; --faint: #6b6b74; --line: #26262a; --accent: #33adff; } }
 @font-face { font-family: "${f}"; src: url("${base}.woff") format("woff"), url("${base}.ttf") format("truetype"); }
-body { margin: 0; background: #0c0c0c; color: #f4f4f5; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 1000px; margin: 0 auto; padding: 56px 24px 80px; }
 .f { font-family: "${f}", system-ui; }
 h1 { font-size: clamp(56px, 12vw, 140px); line-height: 1; margin: 0 0 8px; font-weight: 400; }
-.by { color: #a1a1aa; margin: 0 0 48px; }
-.row { border-top: 1px solid #26262a; padding: 22px 0; }
-.lab { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #6b6b74; margin: 0 0 8px; }
+.by { color: var(--soft); margin: 0 0 48px; }
+.row { border-top: 1px solid var(--line); padding: 22px 0; }
+.lab { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 0 0 8px; }
 .big { font-size: clamp(32px, 6vw, 64px); line-height: 1.1; margin: 0; }
 .mid { font-size: 28px; line-height: 1.3; margin: 0; }
 .txt { font-size: 18px; line-height: 1.6; margin: 0; max-width: 60ch; }
-footer { margin-top: 40px; color: #6b6b74; font-size: 13px; }
-a { color: #33adff; }
+footer { margin-top: 40px; color: var(--faint); font-size: 13px; }
+a { color: var(--accent); }
 </style></head><body><main>
 <h1 class="f">${f}</h1>
 <p class="by">${d ? `Designed by ${d}. ` : ''}Made with <a href="https://fonts.brightkumedzro.com">Ŋlɔ</a>.</p>

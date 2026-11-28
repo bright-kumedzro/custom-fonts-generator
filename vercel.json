@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "regions": ["lhr1"],
   "headers": [
+    { "source": "/theme.(js|css)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
     { "source": "/js/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
     { "source": "/stats", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ]

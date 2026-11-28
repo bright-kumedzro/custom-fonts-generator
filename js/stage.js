@@ -12,7 +12,15 @@ import { track, fontsMade } from './track.js';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const INK = [244, 244, 245];
+let INK = [244, 244, 245], ACCENT = '#33adff';
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const rgb = cs.getPropertyValue('--ink-rgb').split(',').map((n) => +n);
+  if (rgb.length === 3 && rgb.every(Number.isFinite)) INK = rgb;
+  ACCENT = cs.getPropertyValue('--accent-text').trim() || ACCENT;
+}
+readTheme();
+addEventListener('themechange', readTheme);   // the frame loop picks the new colours up on its next tick
 const MAX = 14;
 
 /* ---------- personalities: every remix lands somewhere deliberate ---------- */
@@ -220,7 +228,7 @@ function drawCaret(cx, by, now) {
   const last = live[live.length - 1];
   const x = last ? cx + (last.x + last.g.advance / 2) * k + 6 : cx;
   if (Math.floor(now / 530) % 2) return;
-  ctx.fillStyle = '#33adff';
+  ctx.fillStyle = ACCENT;
   const h = 700 * (last ? k : Math.min((W * 0.8) / 4000, (H * 0.26) / 1000));
   ctx.fillRect(x, by - h, 3, h);
 }
@@ -248,6 +256,8 @@ $('#keep').addEventListener('click', () => {
   layout();
 });
 $('#close').addEventListener('click', () => { panel.hidden = true; layout(); input.focus(); });
+// while a sheet is open, the feedback widget's launcher hides (see the --feedback-launcher rule in index.html)
+new MutationObserver(() => document.documentElement.classList.toggle('sheet-open', !panel.hidden)).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 for (const id of ['family', 'designer']) $(`#${id}`).addEventListener('input', (e) => { e.target.dataset.touched = '1'; });
 
 const dials = $('#dials');

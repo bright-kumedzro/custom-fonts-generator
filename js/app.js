@@ -107,6 +107,7 @@ function changed() {
   raf = requestAnimationFrame(() => { draw(); drawGrid(); });
 }
 addEventListener('resize', draw);
+addEventListener('themechange', () => { draw(); drawGrid(); });
 
 /* ---------- download ---------- */
 $('#download').addEventListener('click', () => {
