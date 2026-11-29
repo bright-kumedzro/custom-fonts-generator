@@ -114,7 +114,8 @@ export function writeTTF(font) {
     [0, font.copyright || `Made with Ŋlɔ (fonts.brightkumedzro.com).`],
     [1, family], [2, 'Regular'], [3, `${ver};NGLO;${ps}`], [4, family], [5, ver], [6, ps],
     [9, font.designer || ''], [11, 'https://fonts.brightkumedzro.com'],
-    [13, font.license || 'This font is yours: free to use, share and sell, for personal and commercial work.'],
+    [13, font.license || 'This font is yours: free to use, share and sell, for personal and commercial work. Provided as is, without warranty.'],
+    [14, font.licenseUrl || 'https://fonts.brightkumedzro.com/terms'],
   ].filter(([, s]) => s);
   const strs = names.map(([, s]) => utf16be(s));
   const name = new Buf().u16(0).u16(names.length).u16(6 + names.length * 12);

@@ -155,6 +155,8 @@ ON A WEBSITE
 
 LICENCE
   This font is yours. Use it, share it and sell work made with it, for anything, personal or commercial.
+  It comes as is, without any guarantee. You're responsible for how you use and name it.
+  Terms: https://fonts.brightkumedzro.com/terms
 
 WHAT IT INCLUDES
   A-Z, a-z, 0-9, punctuation, the Ghanaian letters Ɛ ɛ Ɔ ɔ Ŋ ŋ Ɖ ɖ Ʋ ʋ Ɣ ɣ Ƒ ƒ, accented vowels and tone marks,
