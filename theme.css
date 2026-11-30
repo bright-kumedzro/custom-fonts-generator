@@ -36,3 +36,11 @@ input[type="range"]::-moz-range-track { height: 4px; border-radius: 99px; backgr
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--accent); }
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--accent); }
 input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 99px; }
+
+/* Themed scrollbars: native scrolling, styled from the theme tokens (light + dark). Phones keep their overlay bars. */
+html, * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 38%, var(--bg)) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 38%, var(--bg)); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink) 58%, var(--bg)); background-clip: padding-box; }
+@media (forced-colors: active) { html, * { scrollbar-width: auto; scrollbar-color: auto; } *::-webkit-scrollbar { width: auto; height: auto; } }
