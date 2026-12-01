@@ -54,7 +54,33 @@
     #panel[hidden] { display: none; }
     #panel h2 { margin: 0; font-size: 17px; font-weight: 600; }
     #panel p { margin: 0; color: var(--soft); font-size: 13px; }
-    #panel[data-view="tune"] .keep, #panel[data-view="keep"] .tune { display: none; }
+    #panel:not([data-view="tune"]) .tune, #panel:not([data-view="keep"]) .keep, #panel:not([data-view="font"]) .font { display: none; }
+    #panel[data-mode="remix"] .ngl, #panel:not([data-mode="remix"]) .rmx { display: none; }
+    #panel [hidden] { display: none !important; }
+    button.quiet { background: none; border: 0; color: var(--soft); font-weight: 500; font-size: 13px; padding: 8px 10px; text-decoration: underline; text-underline-offset: 3px; }
+    button.quiet:hover { background: none; color: var(--ink); }
+    #panel button.quiet { align-self: flex-start; padding: 4px 0; }
+    .filebtn { display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14px/1 "Plus Jakarta Sans", system-ui, sans-serif; border-radius: 999px; padding: 13px 20px; cursor: pointer; background: var(--ink); color: var(--on-ink); border: 1px solid var(--ink); }
+    .filebtn:hover { background: var(--ink-hover); }
+    .filebtn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .small { font-size: 12.5px !important; color: var(--soft); }
+    .prog { display: grid; gap: 6px; font-size: 13px; color: var(--soft); }
+    .prog .track { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+    .prog .fill { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .2s; }
+    .card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: var(--bg); }
+    .card .fname { color: var(--ink) !important; font-weight: 600; font-size: 14px !important; }
+    .lic { border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); display: grid; gap: 4px; }
+    .lic b { font-weight: 600; }
+    .lic.closed { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    .lic span { color: var(--soft); }
+    .feel { font-size: 13px; color: var(--soft); margin: 0; }
+    .feel b { color: var(--ink); font-weight: 600; }
+    .err { margin: 0; font-size: 13px; color: var(--ink); background: var(--surface2); border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; }
+    .nameerr { margin: -8px 0 0; font-size: 12.5px; color: var(--ink); }
+    .nameerr::before { content: "⚠ "; color: var(--accent-text); }
+    #rprev { width: 100%; height: 104px; display: block; background: var(--well); border-radius: 12px; border: 1px solid var(--line); }
+    .key { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--soft); margin: -8px 0 0; }
+    .key i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
     #close { position: absolute; top: 14px; right: 14px; padding: 8px 12px; font-size: 13px; }
     .dial { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
     .dial input { width: 100%; accent-color: var(--accent); }
@@ -99,25 +125,64 @@
       <button id="tune" type="button">Tune it</button>
       <button id="keep" class="primary" type="button">Keep this font</button>
     </div>
+    <button id="fromfont" class="quiet" type="button">Or start from a font you like</button>
   </div>
 
   <aside id="panel" hidden data-view="tune" aria-label="Your font">
     <button id="close" type="button" aria-label="Close">Close</button>
-    <div class="tune">
+    <div class="tune ngl">
       <h2>Tune it</h2>
       <p>Drag the dials. Your name updates as you go.</p>
     </div>
-    <div class="tune" id="dials"></div>
-    <label class="check tune"><input id="soft" type="checkbox"> Soft, round ends</label>
+    <p class="tune ngl feel" id="matched" hidden></p>
+    <div class="tune ngl" id="dials"></div>
+    <label class="check tune ngl"><input id="soft" type="checkbox"> Soft, round ends</label>
+    <div class="tune rmx">
+      <h2 id="rtitle">Remix it</h2>
+      <p>Move the sliders. Your name and the letters below update as you go.</p>
+    </div>
+    <div class="tune rmx" id="rdials"></div>
+    <canvas class="tune rmx" id="rprev" aria-label="Preview of your remix"></canvas>
+    <p class="tune rmx key" id="rkey"><i aria-hidden="true"></i> Drawn by Ŋlɔ to fit</p>
+    <p class="tune rmx small" id="rnotes"></p>
+    <button class="tune quiet" id="fromfont2" type="button">Start from a font you like</button>
+
+    <div class="font">
+      <h2>Start from a font you like</h2>
+      <p>Pick a font file (.ttf or .otf) from your device. Ŋlɔ reads it right here in your browser. It’s never uploaded.</p>
+    </div>
+    <label class="filebtn font" id="pick"><input id="fontfile" class="sr" type="file" accept=".ttf,.otf,.woff,.ttc,.otc,font/ttf,font/otf,font/woff,font/collection">Choose a font file</label>
+    <p class="font small" id="rights">Only upload fonts you have the right to use.</p>
+    <div class="font prog" id="fprog" hidden>
+      <div class="track" role="progressbar" aria-label="Reading the font" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div>
+      <span id="fprogl">Reading the file</span>
+    </div>
+    <p class="font err" id="ferr" role="alert" hidden></p>
+    <div class="font card" id="fres" hidden>
+      <p class="fname" id="fname"></p>
+      <div class="lic" id="flic"></div>
+      <p class="feel"><b>Its feel:</b> <span id="fsum"></span></p>
+      <p class="small" id="fnotes"></p>
+      <button id="fmatch" type="button">Match the feel</button>
+      <button id="fremix" class="primary" type="button">Remix this font</button>
+      <p class="small">Match the feel draws all-new letters with Ŋlɔ, from a few measurements. It copies no shapes.</p>
+    </div>
+
     <div class="keep">
       <h2>Keep this font</h2>
       <p>Name it, then download a real font file.</p>
     </div>
-    <label class="field keep">Font name <input id="family" maxlength="40"></label>
+    <label class="field keep">Font name <input id="family" maxlength="40" aria-describedby="nameerr"></label>
+    <p class="keep rmx nameerr" id="nameerr" role="alert" hidden></p>
     <label class="field keep">Designed by <input id="designer" maxlength="60"></label>
     <button id="download" class="primary keep" type="button">Download font (.zip)</button>
     <div class="keep row2"><button id="ttf" type="button">Just the .ttf</button><button id="share" type="button">Share card</button></div>
-    <ul class="uses keep">
+    <ul class="uses keep rmx">
+      <li id="rlic"></li>
+      <li>The zip keeps the original copyright notice, says you changed it with Ŋlɔ, and includes the licence (<span id="rlicfile">OFL.txt</span>).</li>
+      <li>Double-click the .ttf to install it. <a href="/terms">Terms</a></li>
+    </ul>
+    <ul class="uses keep ngl">
       <li>The zip has the font, a web font, CSS, a specimen and how-to.</li>
       <li>Double-click the .ttf to install it.</li>
       <li>Then it's in Figma, Word, Photoshop and Illustrator.</li>

@@ -9,6 +9,7 @@ import { kerning } from './kern.js';
 import { setter, card } from './card.js';
 import { toWOFF, zip, css, specimen, readme, fileBase, ascii } from './pack.js';
 import { track, fontsMade } from './track.js';
+import { setupFonts } from './upload.js';
 
 const $ = (s) => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,7 +48,10 @@ function remixParams() {
 /* ---------- letters ---------- */
 const letters = [];      // { ch, g, path, field, x, anim, cv }
 let seedN = 0;
-const glyph = (ch, p = font) => buildGlyph(ch, p);
+// where letters come from: Ŋlɔ's engine, or (in remix mode) a remixed open font, falling back to the engine
+// for a letter whose remix hasn't arrived from the worker yet
+let mode = 'make', remixGlyph = () => null;
+const glyph = (ch, p = font) => (mode === 'remix' && p === font ? remixGlyph(ch) : null) ?? buildGlyph(ch, p);
 function toPath(g) {
   const p = new Path2D();
   for (const ct of g.contours) { ct.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); }
@@ -78,7 +82,7 @@ const baseY = () => (panelOpen() && !wide() ? H * 0.27 : H * 0.58);
 let set = null;   // the current font's kerning and glyph setter
 function layout(snap = false) {
   const live = letters.filter((l) => !l.dying);
-  set ??= setter(font);
+  set ??= setter(font, (ch) => glyph(ch));
   const kx = live.map((l, i) => (i ? set.kern(live[i - 1].ch, l.ch) : 0));
   const total = live.reduce((a, l, i) => a + l.g.advance + kx[i], 0) || 1;
   kTarget = Math.min((areaW() * 0.84) / total, ((panelOpen() && !wide() ? H * 0.22 : H * 0.36)) / 1000, 0.34);
@@ -121,19 +125,26 @@ let remixes = 0;
 function remix() {
   const live = letters.filter((l) => !l.dying);
   if (!live.length) return;
-  font = remixParams(); set = null;
+  mode = 'make'; panel.dataset.mode = 'make'; $('#matched').hidden = true;
+  font = remixParams();
+  morphAll();
+  remixes++;
+  track('remix');
+  syncDials();
+  stageChanged();
+  announce(`New font: ${persona.name}`);
+}
+// every letter melts from what it is into the current font
+function morphAll() {
+  const live = letters.filter((l) => !l.dying);
+  set = null;
   const now = performance.now();
   live.forEach((l, i) => {
     const from = fieldOf(l), g = glyph(l.ch);
     l.g = g; l.path = toPath(g); l.field = null;
     l.anim = reduce ? null : { kind: 'morph', t0: now + i * 55, dur: 720, from };
   });
-  remixes++;
-  track('remix');
   layout();
-  syncDials();
-  stageChanged();
-  announce(`New font: ${persona.name}`);
 }
 cv.addEventListener('click', () => { input.focus(); if (text.trim()) remix(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); remix(); } });
@@ -239,18 +250,21 @@ function stageChanged() {
   $('#nudge').hidden = !has || remixes >= 2;
   $('#nudge').textContent = remixes === 0 ? 'Tap your name, or press Enter, to give it a new font.' : 'Again! Each tap is a new font.';
   $('#actions').hidden = !has || remixes < 2;
+  $('#fromfont').hidden = !$('#actions').hidden;
   cv.setAttribute('aria-label', has ? `Your name, "${text}", in a ${persona.name.toLowerCase()} font` : 'Write your name');
 }
 const live = $('#live');
 function announce(s) { live.textContent = s; }
 
 const panel = $('#panel');
-$('#tune').addEventListener('click', () => { panel.hidden = false; panel.dataset.view = 'tune'; layout(); });
+$('#tune').addEventListener('click', () => openView('tune'));
+function openView(view) { panel.hidden = false; panel.dataset.view = view; panel.scrollTop = 0; layout(); }
 $('#keep').addEventListener('click', () => {
-  panel.hidden = false; panel.dataset.view = 'keep';
+  panel.hidden = false; panel.dataset.view = 'keep'; panel.scrollTop = 0;
   const first = text.trim().split(/\s+/)[0] || 'My';
   const fam = $('#family');
-  if (!fam.dataset.touched) fam.value = `${first} ${persona.name}`;
+  if (!fam.dataset.touched || fam.dataset.mode !== mode) { fam.value = `${first} ${persona.name}`; delete fam.dataset.touched; fam.dataset.mode = mode; }
+  fam.dispatchEvent(new CustomEvent('check'));
   const des = $('#designer');
   if (!des.dataset.touched) des.value = text.trim();
   layout();
@@ -300,6 +314,7 @@ async function busy(btn, label, fn) {
   try { await fn(); } finally { btn.disabled = false; btn.textContent = was; }
 }
 $('#download').addEventListener('click', (e) => busy(e.currentTarget, 'Making your font…', async () => {
+  if (mode === 'remix') return fonts.download('zip');
   const { family, designer, base, ttf, weightClass } = fontFile();
   const woff = await toWOFF(ttf);
   const z = zip([
@@ -314,6 +329,7 @@ $('#download').addEventListener('click', (e) => busy(e.currentTarget, 'Making yo
   announce(`${family} downloaded`);
 }));
 $('#ttf').addEventListener('click', (e) => busy(e.currentTarget, 'Making…', async () => {
+  if (mode === 'remix') return fonts.download('ttf');
   const { family, base, ttf } = fontFile();
   save(new Blob([ttf], { type: 'font/ttf' }), `${base}.ttf`);
   track('ttf');
@@ -321,7 +337,7 @@ $('#ttf').addEventListener('click', (e) => busy(e.currentTarget, 'Making…', as
 }));
 $('#share').addEventListener('click', (e) => busy(e.currentTarget, 'Drawing…', async () => {
   const family = ($('#family').value || 'My Ŋlɔ Font').trim(), base = fileBase(family);
-  const png = await card(font, { name: text.trim() || 'Ŋlɔ', family });
+  const png = await card(font, { name: text.trim() || 'Ŋlɔ', family, glyph: mode === 'remix' ? (ch) => glyph(ch) : undefined });
   const file = new File([png], `${base}.png`, { type: 'image/png' });
   // ?ref=share lets the counter see how many visits come from people sharing their fonts
   const shareText = `I made a font from my name: ${family}. Make yours at https://fonts.brightkumedzro.com/?ref=share`;
@@ -331,6 +347,49 @@ $('#share').addEventListener('click', (e) => busy(e.currentTarget, 'Drawing…',
   }
   save(png, file.name);
 }));
+
+/* ---------- starting from a font someone picks: match its feel, or remix it (js/upload.js) ---------- */
+const SAMPLE = 'Akwaaba';
+function ensureText() {
+  if (text.trim()) return;
+  input.value = SAMPLE;
+  input.dispatchEvent(new Event('input'));
+}
+const fonts = setupFonts({
+  openView, announce, save, busy,
+  text: () => text,
+  first: () => text.trim().split(/\s+/)[0] || 'My',
+  isRemix: () => mode === 'remix',
+  // Match the feel: the measured dials, drawn by Ŋlɔ's own engine
+  match(dials) {
+    ensureText();
+    mode = 'make'; panel.dataset.mode = 'make';
+    persona = { name: 'Match' };
+    font = { ...DEFAULTS, ...dials, seed: Math.floor(Math.random() * 1000) };
+    morphAll();
+    remixes = Math.max(remixes, 2);
+    syncDials(); stageChanged();
+  },
+  // Remix: letters come from the worker's transformed outlines
+  remix(getGlyph, dials) {
+    ensureText();
+    mode = 'remix'; panel.dataset.mode = 'remix';
+    remixGlyph = getGlyph;
+    persona = { name: 'Remix' };
+    font = { ...DEFAULTS, ...dials };   // the matched dials draw any letter the remix hasn't delivered yet
+    morphAll();
+    remixes = Math.max(remixes, 2);
+    stageChanged();
+  },
+  refresh: () => { if (mode === 'remix') refont(); },
+  leaveRemix() {
+    if (mode !== 'remix') return;
+    mode = 'make'; panel.dataset.mode = 'make'; persona = { name: 'Match' };
+    morphAll(); syncDials(); stageChanged();
+  },
+});
+$('#fromfont').addEventListener('click', () => openView('font'));
+$('#fromfont2').addEventListener('click', () => openView('font'));
 
 syncDials();
 resize();

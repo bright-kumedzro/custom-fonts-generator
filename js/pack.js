@@ -80,11 +80,16 @@ const TRANS = { Ŋ: 'Ng', ŋ: 'ng', Ɔ: 'O', ɔ: 'o', Ɛ: 'E', ɛ: 'e', Ɖ: 'D',
 export const ascii = (s) => [...s].map((c) => TRANS[c] ?? c).join('').normalize('NFD').replace(/[̀-ͯ]/g, '');
 export const fileBase = (family) => ascii(family).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'font';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* a family name inside a CSS string: backslashes and quotes escaped, line breaks gone, and "<" escaped too so
+   the CSS can sit inside a <style> element (CSS reads the escape 3c as "<"); cssComment keeps a comment closed */
+export const cssStr = (s) => s.replace(/[\r\n\f]+/g, ' ').replace(/[\\"]/g, '\\$&').replace(/</g, '\\3c ');
+const cssComment = (s) => s.replace(/[\r\n\f]+/g, ' ').replace(/\*\//g, '* /').replace(/</g, '‹');
 
 export function css(family, base, weight = 400, italic = false) {
-  return `/* ${family}, made with Ŋlɔ (https://fonts.brightkumedzro.com). Put ${base}.woff next to this file. */
+  const q = cssStr(family);
+  return `/* ${cssComment(family)}, made with Ŋlɔ (https://fonts.brightkumedzro.com). Put ${base}.woff next to this file. */
 @font-face {
-  font-family: "${family}";
+  font-family: "${q}";
   src: url("${base}.woff") format("woff"), url("${base}.ttf") format("truetype");
   font-weight: ${weight};
   font-style: ${italic ? 'italic' : 'normal'};
@@ -92,7 +97,7 @@ export function css(family, base, weight = 400, italic = false) {
 }
 
 /* use it: */
-h1, .brand { font-family: "${family}", system-ui, sans-serif; }
+h1, .brand { font-family: "${q}", system-ui, sans-serif; }
 `;
 }
 
@@ -104,10 +109,10 @@ export function specimen(family, designer, base) {
 <style>
 :root { color-scheme: light dark; --bg: #fff; --ink: #161616; --soft: #5c5c5c; --faint: #6f6f6f; --line: #ececea; --accent: #0071bd; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0c0c0c; --ink: #f4f4f5; --soft: #a1a1aa; --faint: #6b6b74; --line: #26262a; --accent: #33adff; } }
-@font-face { font-family: "${f}"; src: url("${base}.woff") format("woff"), url("${base}.ttf") format("truetype"); }
+@font-face { font-family: "${cssStr(family)}"; src: url("${base}.woff") format("woff"), url("${base}.ttf") format("truetype"); }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 1000px; margin: 0 auto; padding: 56px 24px 80px; }
-.f { font-family: "${f}", system-ui; }
+.f { font-family: "${cssStr(family)}", system-ui; }
 h1 { font-size: clamp(56px, 12vw, 140px); line-height: 1; margin: 0 0 8px; font-weight: 400; }
 .by { color: var(--soft); margin: 0 0 48px; }
 .row { border-top: 1px solid var(--line); padding: 22px 0; }
@@ -162,4 +167,52 @@ WHAT IT INCLUDES
   A-Z, a-z, 0-9, punctuation, the Ghanaian letters Ɛ ɛ Ɔ ɔ Ŋ ŋ Ɖ ɖ Ʋ ʋ Ɣ ɣ Ƒ ƒ, accented vowels and tone marks,
   and automatic kerning.
 `;
+}
+
+/* the read-me for a remix of an open font: what's in it, and the licence it stays under */
+export function remixReadme({ family, designer, base, original, licence, copyright, drawn, accents, scripts, blocked, chars }) {
+  const letters = drawn.filter((c) => !/[̀-ͯ]/.test(c));
+  const marks = drawn.length - letters.length + accents.length;
+  const keepNames = [...new Set([...(blocked?.families || []), ...(blocked?.rfn || [])])].map((n) => `"${n}"`).join(', ');
+  const terms = {
+    ofl: `  You can use it for anything, personal or commercial, share it, change it, and bundle it with software or
+  other work, including work you sell. You can't sell the font file on its own. Any changed version must keep
+  this licence and get a new name${keepNames ? ` that doesn't use ${keepNames}` : ''}.`,
+    apache: `  You can use it for anything, share it and change it. Keep ${licence.file} with it, and say what you changed
+  if you change it again.`,
+    ufl: `  You can use it for anything, share it and change it. Any changed version must keep this licence and get a
+  new name${keepNames ? ` that doesn't use ${keepNames}` : ''}. Read ${licence.file} for the details.`,
+  }[licence.kind];
+  return `${family}${designer ? `, remixed by ${designer}` : ''}
+A remix of ${original}, made with Ŋlɔ, https://fonts.brightkumedzro.com
+
+WHAT'S IN HERE
+  ${base}.ttf      the font: install it to use it in your apps
+  ${base}.woff     the web font, for websites
+  ${base}.css      a ready @font-face rule for websites
+  specimen.html    open it to see every character
+  ${licence.file.padEnd(16)} the licence this font is under
+
+INSTALL IT
+  Windows: right-click ${base}.ttf, then Install.
+  Mac: double-click ${base}.ttf, then Install Font.
+  Then it appears in Figma, Word, Photoshop, Illustrator, Affinity, Keynote and more. You may need to restart the app.
+  Canva: Brand Kit > Fonts > Upload a font (Canva Pro).
+
+ON A WEBSITE
+  Copy ${base}.woff, ${base}.ttf and ${base}.css to your site, link the CSS, and use font-family: "${family}".
+
+LICENCE
+  This font is a modified version of ${original}, which is under the ${licence.name}.
+  It stays under that licence: see ${licence.file}.
+${terms}
+  The original copyright notice is kept, in the font and in ${licence.file}:
+    ${copyright}
+  It comes as is, without any guarantee. Ŋlɔ's own terms (https://fonts.brightkumedzro.com/terms) cover
+  using Ŋlɔ; they don't change this font's licence.
+
+WHAT IT INCLUDES
+  Ŋlɔ's ${chars} characters: A-Z, a-z, 0-9, punctuation, the Ghanaian letters Ɛ ɛ Ɔ ɔ Ŋ ŋ Ɖ ɖ Ʋ ʋ Ɣ ɣ Ƒ ƒ,
+  accented vowels and tone marks, with automatic kerning.
+${letters.length ? `  ${original} doesn't have ${letters.join(' ')}, so Ŋlɔ drew them to fit.\n` : ''}${marks ? `  Ŋlɔ also drew ${marks} accent${marks > 1 ? 's' : ''} the original doesn't have.\n` : ''}${scripts.length ? `  Not included yet: the original's ${scripts.join(', ')} characters.\n` : ''}`;
 }

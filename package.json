@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Ŋlɔ: make your own font in the browser.",
   "scripts": {
-    "check": "node scripts/check.mjs && python scripts/validate.py out"
+    "check": "node scripts/check.mjs && python scripts/validate.py out",
+    "test:remix": "node scripts/remix-test.mjs && python -P scripts/validate.py out/remix --remix"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.1"

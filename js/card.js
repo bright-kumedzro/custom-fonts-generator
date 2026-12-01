@@ -3,9 +3,10 @@
 import { buildGlyph } from './engine.js';
 import { profile, kernPair, stemGap } from './kern.js';
 
-export function setter(p) {
+// glyphOf: where the letters come from (Ŋlɔ's engine by default; a remix passes its own outlines)
+export function setter(p, glyphOf = (ch) => buildGlyph(ch, p)) {
   const cache = new Map();
-  const g = (ch) => { if (!cache.has(ch)) cache.set(ch, buildGlyph(ch, p)); return cache.get(ch); };
+  const g = (ch) => { if (!cache.has(ch)) cache.set(ch, glyphOf(ch)); return cache.get(ch); };
   const prof = new Map();
   const pr = (ch) => { if (!prof.has(ch)) prof.set(ch, profile(g(ch), p.slant)); return prof.get(ch); };
   const H = g('H'), target = H ? stemGap([{ ...H, ch: 'H' }], p.slant) : 120;
@@ -41,12 +42,12 @@ export function drawText(ctx, set, text, cx, baseline, size, align = 'center') {
   return width * s;
 }
 
-export async function card(p, { name, family }) {
+export async function card(p, { name, family, glyph }) {
   const W = 1200, H = 630, c = new OffscreenCanvas(W, H), ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(W / 2, H * 0.5, 40, W / 2, H * 0.5, W * 0.7);
   g.addColorStop(0, '#18181b'); g.addColorStop(1, '#0c0c0c');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const set = setter(p);
+  const set = setter(p, glyph);
   ctx.fillStyle = '#f4f4f5';
   const nameW = set.layout(name).width || 1;
   const size = Math.min(300, (W * 0.84 * 1000) / nameW);

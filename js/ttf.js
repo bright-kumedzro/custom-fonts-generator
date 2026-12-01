@@ -113,7 +113,7 @@ export function writeTTF(font) {
   const names = [
     [0, font.copyright || `Made with Ŋlɔ (fonts.brightkumedzro.com).`],
     [1, family], [2, 'Regular'], [3, `${ver};NGLO;${ps}`], [4, family], [5, ver], [6, ps],
-    [9, font.designer || ''], [11, 'https://fonts.brightkumedzro.com'],
+    [9, font.designer || ''], [10, font.description || ''], [11, 'https://fonts.brightkumedzro.com'],
     [13, font.license || 'This font is yours: free to use, share and sell, for personal and commercial work. Provided as is, without warranty.'],
     [14, font.licenseUrl || 'https://fonts.brightkumedzro.com/terms'],
   ].filter(([, s]) => s);
